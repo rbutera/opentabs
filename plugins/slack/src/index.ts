@@ -5,6 +5,7 @@ import { deleteFile } from './tools/delete-file.js';
 import { deleteMessage } from './tools/delete-message.js';
 import { editMessage } from './tools/edit-message.js';
 import { getChannelInfo } from './tools/get-channel-info.js';
+import { getReactions } from './tools/get-reactions.js';
 import { getUserProfile } from './tools/get-user-profile.js';
 import { inviteToChannel } from './tools/invite-to-channel.js';
 import { joinChannel } from './tools/join-channel.js';
@@ -59,6 +60,7 @@ class SlackPlugin extends OpenTabsPlugin {
     deleteFile,
     addReaction,
     removeReaction,
+    getReactions,
     pinMessage,
     unpinMessage,
   ];

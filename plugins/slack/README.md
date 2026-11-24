@@ -19,7 +19,7 @@ npm install -g @opentabs-dev/opentabs-plugin-slack
 1. Open [slack.com](https://app.slack.com) in Chrome and log in
 2. Open the OpenTabs side panel — the Slack plugin should appear as **ready**
 
-## Tools (24)
+## Tools (25)
 
 ### Messages (6)
 
@@ -72,12 +72,13 @@ upload URL, then `files.completeUploadExternal`); the legacy `files.upload` it u
 request at 10 MiB, so files over about 7 MB go in chunks: call `stage_upload_chunk` for each base64 chunk with
 one `upload_id`, then `upload_file` with `staged_upload_id`.
 
-### Reactions (4)
+### Reactions (5)
 
 | Tool | Description | Type |
 |---|---|---|
 | `add_reaction` | Add an emoji reaction to a message | Write |
 | `remove_reaction` | Remove an emoji reaction from a message | Write |
+| `get_reactions` | List reactions on a message, with the user IDs who reacted | Read |
 | `pin_message` | Pin a message to a channel | Write |
 | `unpin_message` | Unpin a message from a channel | Write |
 
