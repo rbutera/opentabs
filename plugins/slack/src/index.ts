@@ -7,6 +7,7 @@ import { editMessage } from './tools/edit-message.js';
 import { getChannelInfo } from './tools/get-channel-info.js';
 import { getUserProfile } from './tools/get-user-profile.js';
 import { inviteToChannel } from './tools/invite-to-channel.js';
+import { joinChannel } from './tools/join-channel.js';
 import { listChannels } from './tools/list-channels.js';
 import { listFiles } from './tools/list-files.js';
 import { listMembers } from './tools/list-members.js';
@@ -45,6 +46,7 @@ class SlackPlugin extends OpenTabsPlugin {
     setChannelTopic,
     setChannelPurpose,
     inviteToChannel,
+    joinChannel,
     listMembers,
     getUserProfile,
     listUsers,
