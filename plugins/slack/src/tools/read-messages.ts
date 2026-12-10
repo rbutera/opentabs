@@ -27,10 +27,15 @@ export const readMessages = defineTool({
       .string()
       .optional()
       .describe('Only return messages before this Unix timestamp (inclusive) — e.g., "1234567890.123456"'),
+    inclusive: z
+      .boolean()
+      .optional()
+      .describe('Include messages with timestamps exactly matching oldest or latest (only applies when either is set)'),
     cursor: z.string().optional().describe('Pagination cursor from a previous response for fetching the next page'),
   }),
   output: z.object({
     messages: z.array(messageSchema).describe('Array of messages in reverse chronological order'),
+    has_more: z.boolean().describe('Whether there are more messages to fetch'),
     response_metadata: paginationMetadataSchema,
   }),
   handle: async params => {
@@ -44,15 +49,20 @@ export const readMessages = defineTool({
     if (params.latest) {
       body.latest = params.latest;
     }
+    if (params.inclusive !== undefined) {
+      body.inclusive = params.inclusive;
+    }
     if (params.cursor) {
       body.cursor = params.cursor;
     }
     const data = await slackApi<{
       messages: RawSlackMessage[];
+      has_more?: boolean;
       response_metadata?: { next_cursor: string };
     }>('conversations.history', body);
     return {
       messages: (data.messages ?? []).map(mapMessage),
+      has_more: data.has_more ?? false,
       response_metadata: data.response_metadata,
     };
   },

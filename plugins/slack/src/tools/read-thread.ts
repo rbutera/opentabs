@@ -25,6 +25,15 @@ export const readThread = defineTool({
       .max(1000)
       .optional()
       .describe('Maximum number of replies to return (default 20, max 1000)'),
+    oldest: z.string().optional().describe('Only return replies after this Unix timestamp — e.g., "1234567890.123456"'),
+    latest: z
+      .string()
+      .optional()
+      .describe('Only return replies before this Unix timestamp — e.g., "1234567890.123456"'),
+    inclusive: z
+      .boolean()
+      .optional()
+      .describe('Include replies with timestamps exactly matching oldest or latest (only applies when either is set)'),
     cursor: z.string().optional().describe('Pagination cursor from a previous response'),
   }),
   output: z.object({
@@ -33,16 +42,20 @@ export const readThread = defineTool({
     response_metadata: paginationMetadataSchema,
   }),
   handle: async params => {
-    const data = await slackApi<{
-      messages: (RawSlackMessage & { parent_user_id?: string })[];
-      has_more: boolean;
-      response_metadata?: { next_cursor: string };
-    }>('conversations.replies', {
+    const body: Record<string, unknown> = {
       channel: params.channel,
       ts: params.ts,
       limit: params.limit ?? 20,
       cursor: params.cursor,
-    });
+    };
+    if (params.oldest) body.oldest = params.oldest;
+    if (params.latest) body.latest = params.latest;
+    if (params.inclusive !== undefined) body.inclusive = params.inclusive;
+    const data = await slackApi<{
+      messages: (RawSlackMessage & { parent_user_id?: string })[];
+      has_more: boolean;
+      response_metadata?: { next_cursor: string };
+    }>('conversations.replies', body);
     return {
       messages: (data.messages ?? []).map(m => {
         const out: z.infer<typeof replySchema> = mapMessage(m);
