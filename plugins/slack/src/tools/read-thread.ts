@@ -1,10 +1,10 @@
-import { messageSchema, paginationMetadataSchema } from './channel-schema.js';
+import { mapMessage, messageSchema, paginationMetadataSchema, type RawSlackMessage } from './channel-schema.js';
 import { slackApi } from '../slack-api.js';
 import { defineTool } from '@opentabs-dev/plugin-sdk';
 import { z } from 'zod';
 
 const replySchema = messageSchema.extend({
-  thread_ts: z.string().optional().describe('Parent message timestamp'),
+  parent_user_id: z.string().optional().describe('User ID of the thread parent message author'),
 });
 
 export const readThread = defineTool({
@@ -34,7 +34,7 @@ export const readThread = defineTool({
   }),
   handle: async params => {
     const data = await slackApi<{
-      messages: z.infer<typeof replySchema>[];
+      messages: (RawSlackMessage & { parent_user_id?: string })[];
       has_more: boolean;
       response_metadata?: { next_cursor: string };
     }>('conversations.replies', {
@@ -44,13 +44,11 @@ export const readThread = defineTool({
       cursor: params.cursor,
     });
     return {
-      messages: (data.messages ?? []).map(m => ({
-        type: m.type ?? 'message',
-        user: m.user,
-        text: m.text ?? '',
-        ts: m.ts ?? '',
-        thread_ts: m.thread_ts,
-      })),
+      messages: (data.messages ?? []).map(m => {
+        const out: z.infer<typeof replySchema> = mapMessage(m);
+        if (m.parent_user_id !== undefined) out.parent_user_id = m.parent_user_id;
+        return out;
+      }),
       has_more: data.has_more ?? false,
       response_metadata: data.response_metadata?.next_cursor
         ? { next_cursor: data.response_metadata.next_cursor }

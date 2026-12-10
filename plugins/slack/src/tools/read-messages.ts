@@ -1,4 +1,4 @@
-import { messageSchema, paginationMetadataSchema } from './channel-schema.js';
+import { mapMessage, messageSchema, paginationMetadataSchema, type RawSlackMessage } from './channel-schema.js';
 import { slackApi } from '../slack-api.js';
 import { defineTool } from '@opentabs-dev/plugin-sdk';
 import { z } from 'zod';
@@ -48,16 +48,11 @@ export const readMessages = defineTool({
       body.cursor = params.cursor;
     }
     const data = await slackApi<{
-      messages: z.infer<typeof messageSchema>[];
+      messages: RawSlackMessage[];
       response_metadata?: { next_cursor: string };
     }>('conversations.history', body);
     return {
-      messages: (data.messages ?? []).map(m => ({
-        type: m.type ?? 'message',
-        user: m.user,
-        text: m.text ?? '',
-        ts: m.ts ?? '',
-      })),
+      messages: (data.messages ?? []).map(mapMessage),
       response_metadata: data.response_metadata,
     };
   },
