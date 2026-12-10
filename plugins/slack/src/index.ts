@@ -11,6 +11,7 @@ import { joinChannel } from './tools/join-channel.js';
 import { listChannels } from './tools/list-channels.js';
 import { listFiles } from './tools/list-files.js';
 import { listMembers } from './tools/list-members.js';
+import { listMyConversations } from './tools/list-my-conversations.js';
 import { listUsers } from './tools/list-users.js';
 import { openDm } from './tools/open-dm.js';
 import { pinMessage } from './tools/pin-message.js';
@@ -48,6 +49,7 @@ class SlackPlugin extends OpenTabsPlugin {
     inviteToChannel,
     joinChannel,
     listMembers,
+    listMyConversations,
     getUserProfile,
     listUsers,
     openDm,
