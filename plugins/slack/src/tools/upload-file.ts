@@ -1,4 +1,4 @@
-import { slackApi } from '../slack-api.js';
+import { assertAllowed, slackApi } from '../slack-api.js';
 import { UPLOAD_ID_PATTERN, assembleStaged, decodeBase64, dropStaged } from '../upload-staging.js';
 import { ToolError, defineTool } from '@opentabs-dev/plugin-sdk';
 import type { ToolHandlerContext } from '@opentabs-dev/plugin-sdk';
@@ -130,6 +130,8 @@ export const uploadFile = defineTool({
     message_permalink: z.string().optional().describe('Permalink of that message'),
   }),
   handle: async (params, context?: ToolHandlerContext) => {
+    // Before any bytes go to Slack: the channel is only named in the last step.
+    assertAllowed('files.completeUploadExternal', { channel_id: params.channel });
     const ext = params.filename.includes('.') ? params.filename.split('.').pop()?.toLowerCase() || '' : '';
     if (BLOCKED_EXTENSIONS.has(ext)) {
       throw ToolError.validation(`File extension .${ext} is not allowed`);

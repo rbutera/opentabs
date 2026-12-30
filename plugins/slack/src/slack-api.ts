@@ -6,6 +6,9 @@ import {
   parseRetryAfterMs,
   waitUntil,
 } from '@opentabs-dev/plugin-sdk';
+import { BLOCKED_CHANNELS } from './blocked-channels.js';
+import { excludeFromQuery, refusal, refusalText, strip } from './channel-blocklist.js';
+import type { BlockedChannel } from './channel-blocklist.js';
 
 /**
  * Slack authentication extracted from the web client's runtime state.
@@ -380,6 +383,17 @@ const waitForSlackAuth = async (): Promise<boolean> => {
   }
 };
 
+const refuse = (channel: BlockedChannel): never => {
+  throw ToolError.validation(refusalText(channel), 'CHANNEL_BLOCKED');
+};
+
+/** Throw if any of these parameters names a channel on the blocklist. Returns the list. */
+const assertAllowed = (method: string, params: Record<string, unknown>): readonly BlockedChannel[] => {
+  const blocked = refusal(method, params, BLOCKED_CHANNELS);
+  if (blocked) refuse(blocked);
+  return BLOCKED_CHANNELS;
+};
+
 /**
  * Call a Slack Web API method with proper authentication.
  *
@@ -398,6 +412,13 @@ const slackApi = async <T extends Record<string, unknown>>(
   method: string,
   params: Record<string, unknown> = {},
 ): Promise<T & { ok: true }> => {
+  const blocklist = assertAllowed(method, params);
+  // Deleting names only the file, so look up which channels it is in first.
+  if (method === 'files.delete') await slackApi('files.info', { file: params.file });
+  if (method.startsWith('search.') && typeof params.query === 'string') {
+    params = { ...params, query: excludeFromQuery(params.query, blocklist) };
+  }
+
   const auth = getAuth();
   if (!auth) {
     throw ToolError.auth('Not authenticated — no Slack session token found');
@@ -505,7 +526,10 @@ const slackApi = async <T extends Record<string, unknown>>(
     }
   }
 
+  const blocked = strip(record, blocklist);
+  if (blocked) refuse(blocked);
+
   return data as T & { ok: true };
 };
 
-export { getAuth, isSlackAuthenticated, waitForSlackAuth, slackApi };
+export { assertAllowed, getAuth, isSlackAuthenticated, waitForSlackAuth, slackApi };

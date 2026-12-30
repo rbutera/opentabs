@@ -19,7 +19,14 @@ npm install -g @opentabs-dev/opentabs-plugin-slack
 1. Open [slack.com](https://app.slack.com) in Chrome and log in
 2. Open the OpenTabs side panel — the Slack plugin should appear as **ready**
 
-## Tools (25)
+## Channel blocklist
+
+A build refuses every call that names a listed channel, and removes that channel's messages, files and previews from
+searches, lists and history. The list is JSON, `{"channels": [{"id": "C...", "name": "..."}]}`, read at build time from
+`$SLACK_BLOCKLIST` or `~/.local/share/slack-blocklist/channels.json` into the gitignored `src/blocked-channels.ts`
+(use `{"channels": []}` for none). There is no build without a list. Rules: `src/channel-blocklist.ts`; tests: `npm test`.
+
+## Tools (26)
 
 ### Messages (6)
 
@@ -57,13 +64,14 @@ npm install -g @opentabs-dev/opentabs-plugin-slack
 |---|---|---|
 | `open_dm` | Open a direct message conversation | Write |
 
-### Files (4)
+### Files (5)
 
 | Tool | Description | Type |
 |---|---|---|
 | `upload_file` | Upload a file to a channel or thread | Write |
 | `stage_upload_chunk` | Stage a chunk of a large file for upload_file | Write |
 | `list_files` | List files in a channel or workspace | Read |
+| `get_file_info` | Get a file's name, type and channels (no content) | Read |
 | `delete_file` | Delete a file | Write |
 
 `upload_file` uses Slack's current flow (`files.getUploadURLExternal`, a POST of the bytes to the returned

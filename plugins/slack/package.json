@@ -37,8 +37,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc && opentabs-plugin build",
-    "dev": "tsc --watch --preserveWatchOutput & opentabs-plugin build --watch",
+    "build": "node scripts/stamp-blocklist.mjs && tsc && opentabs-plugin build",
+    "test": "node --test test/*.test.ts",
+    "dev": "tsc --watch --preserveWatchOutput",
     "type-check": "tsc --noEmit",
     "lint": "biome lint src/",
     "lint:fix": "biome lint --fix src/",
